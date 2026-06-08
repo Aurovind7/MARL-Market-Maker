@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(python -c \"import torch, numpy, gymnasium; print\\('torch', torch.__version__\\); print\\('numpy', numpy.__version__\\); print\\('gym', gymnasium.__version__\\)\")"
-    ]
-  }
-}
