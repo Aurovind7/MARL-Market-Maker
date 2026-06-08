@@ -1,0 +1,7 @@
+numpy>=1.24
+torch>=2.0
+gymnasium>=0.29
+pyyaml>=6.0
+matplotlib>=3.6
+# optional, only used if log.tensorboard: true
+tensorboard>=2.12

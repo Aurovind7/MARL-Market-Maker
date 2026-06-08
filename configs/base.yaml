@@ -1,0 +1,86 @@
+# Base configuration for the self-play MARL market-making system.
+# These values mirror utils/config.py:default_config() and are tuned so the
+# default self-play run trains a working model in well under 10 minutes on CPU.
+
+seed: 0
+
+env:
+  init_price: 100.0
+  sigma: 0.16          # fundamental momentum-innovation volatility (eval / fixed)
+  randomize_sigma: true  # per-episode volatility randomization during training
+  sigma_min: 0.06        # wide band so a constant spread is badly wrong at both ends
+  sigma_max: 0.35        # -> forces the MM to condition its spread on volatility
+  normalize_reward_by_vol: true  # equal-weight volatility regimes in the PPO gradient
+  phi: 0.0             # mean reversion of the fundamental toward init_price
+  momentum_rho: 0.8    # AR(1) drift persistence -> informed trader's predictable edge
+  kappa: 0.2           # speed at which the mid chases the fundamental (price discovery)
+  impact: 0.05         # Kyle-lambda price impact per unit of net order flow
+  n_informed: 1        # number of informed/adversarial traders (1-3)
+  max_steps: 256
+  delta_min: 0.05      # minimum MM half-spread
+  delta_max: 5.0       # maximum MM half-spread
+  skew_max: 3.0        # maximum reservation-price offset (inventory skew)
+  inventory_penalty: 0.02        # MM risk-aversion coefficient (applied to q^2)
+  trader_inventory_penalty: 0.0
+  baseline_half_spread: 1.6      # constant half-spread of the naive baseline MM
+  noise_intensity: 1.2           # uninformed (liquidity) order-flow scale
+  liquidity_scale: 1.3           # decay length of noise flow vs quote distance from mid
+  max_trade_size: 2.0            # maximum informed trade size per step
+  signal_strength: 1.0           # default; the self-play curriculum overrides this
+  signal_base_noise: 1.5         # informed signal noise std at signal_strength = 0
+  max_inventory: 30.0
+  max_trader_inventory: 30.0
+  price_scale: 10.0
+  vol_scale: 0.15        # small -> the volatility estimate is a salient MM input
+  ofi_scale: 2.0
+  signal_scale: 2.0
+  vol_beta: 0.1
+  ofi_beta: 0.1
+  reward_scale_mm: 1.0
+  reward_scale_trader: 1.0
+
+ppo:
+  hidden: [64, 64]
+  lr: 0.0003
+  gamma: 0.99
+  lam: 0.95
+  clip: 0.2
+  epochs: 10
+  minibatch_size: 256
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  log_std_init: -0.5
+  init_half_spread: 1.5
+
+self_play:
+  iterations: 50
+  rollout_episodes: 8
+  anchor_greedy_prob: 0.5  # probability the MM trains vs the strong greedy adversary
+  p_frozen: 0.25
+  snapshot_every: 5
+  pool_size: 5
+  eval_every: 5
+  eval_episodes: 10
+  curriculum_start: 0.2
+  curriculum_end: 1.0
+  curriculum_frac: 0.7
+  checkpoint_dir: checkpoints
+
+train_single:
+  iterations: 30
+  rollout_episodes: 8
+  signal_strength: 1.0
+
+eval:
+  signal_strength: 1.0
+  vol_sweep: [0.06, 0.12, 0.18, 0.24, 0.30, 0.35]
+  episodes: 50
+  out_dir: eval_outputs
+  mm_checkpoint: checkpoints/best_mm.pt
+  trader_checkpoint: checkpoints/last_trader.pt
+
+log:
+  tensorboard: false
+  log_dir: runs
+  verbose: true
