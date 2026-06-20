@@ -134,7 +134,7 @@ evaluation** that checkpoints the least-exploitable MM to `checkpoints/best_mm.p
 
 ## Configuration & reproducibility
 
-Everything is driven by `configs/base.yaml` (mirrored in
+Everything is driven by `configs/base.yaml` (mirrored in 
 `utils/config.py:default_config`). Override any value from the CLI without
 editing files:
 
